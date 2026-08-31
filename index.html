@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Il Fascicolo — Enigmi &amp; English per il volo</title>
+<meta name="theme-color" content="#1B2430">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#161d27;
+  --bg2:#0f151d;
+  --paper:#efe4cc;
+  --paper2:#e4d5ac;
+  --ink:#241f14;
+  --ink-soft:#4a4128;
+  --rust:#a63d2f;
+  --rust-dark:#7e2c21;
+  --teal:#3e6259;
+  --gold:#c9a24b;
+  --line:#3a4553;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse at top left, #202b3a 0%, transparent 55%),
+    radial-gradient(ellipse at bottom right, #0f151d 0%, transparent 60%);
+  color:var(--paper);
+  font-family:Georgia,'Times New Roman',serif;
+  min-height:100vh;
+  line-height:1.5;
+}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px;}
+
+/* HEADER */
+header.top{
+  display:flex;align-items:baseline;justify-content:space-between;
+  border-bottom:2px solid var(--line);
+  padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap;gap:6px;
+}
+header.top h1{
+  font-size:1.5rem;margin:0;letter-spacing:.04em;font-weight:700;color:var(--paper);
+}
+header.top .stamp{
+  font-family:'Courier New',monospace;font-size:.72rem;color:var(--gold);
+  border:1px solid var(--gold);padding:3px 8px;border-radius:2px;
+  letter-spacing:.08em;white-space:nowrap;
+}
+
+/* NAV */
+nav.tabs{
+  display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line);
+}
+nav.tabs{flex-wrap:wrap;}
+nav.tabs button{
+  flex:1 1 18%;min-width:60px;background:none;border:none;color:#8b95a3;
+  font-family:'Courier New',monospace;font-size:.68rem;letter-spacing:.02em;
+  padding:10px 2px;cursor:pointer;border-bottom:3px solid transparent;
+  transition:color .15s, border-color .15s;
+}
+nav.tabs button.active{color:var(--paper);border-bottom-color:var(--rust);}
+nav.tabs button .n{display:block;font-size:.68rem;color:var(--gold);margin-top:2px;}
+
+section.view{display:none;}
+section.view.active{display:block;}
+
+/* CARD LIST */
+.card{
+  background:var(--paper);color:var(--ink);
+  border-radius:3px;padding:16px 16px;margin-bottom:12px;
+  box-shadow:0 3px 0 rgba(0,0,0,.25);
+  cursor:pointer;position:relative;border-left:5px solid var(--teal);
+}
+.card.done{border-left-color:var(--rust);opacity:.72;}
+.card h3{margin:0 0 4px;font-size:1.08rem;}
+.card p.meta{
+  margin:0;font-family:'Courier New',monospace;font-size:.72rem;
+  color:var(--ink-soft);letter-spacing:.03em;text-transform:uppercase;
+}
+.badge{
+  display:inline-block;font-family:'Courier New',monospace;font-size:.68rem;
+  padding:2px 7px;border-radius:2px;letter-spacing:.05em;margin-right:6px;
+}
+.badge.facile{background:#dfe9d6;color:#3b5c2c;}
+.badge.medio{background:#f3e2c2;color:#7a5a19;}
+.badge.difficile{background:#f0d3ce;color:#7e2c21;}
+.badge.solved{background:var(--rust);color:#fff;}
+
+/* DETAIL PANEL */
+.panel{background:var(--paper);color:var(--ink);border-radius:3px;padding:20px;box-shadow:0 3px 0 rgba(0,0,0,.25);}
+.panel h2{margin-top:0;font-size:1.3rem;}
+.panel .scenario{font-size:1rem;margin-bottom:14px;}
+.panel .clues{background:var(--paper2);border-left:4px solid var(--gold);padding:10px 14px;margin:14px 0;font-size:.94rem;}
+.panel .clues p{margin:4px 0;}
+.back-btn{
+  background:none;border:1px solid #56606f;color:#c7cfda;font-family:'Courier New',monospace;
+  font-size:.78rem;padding:6px 12px;border-radius:2px;cursor:pointer;margin-bottom:14px;
+}
+.options{display:flex;flex-direction:column;gap:8px;margin:16px 0;}
+.opt{
+  text-align:left;background:#fff;border:1px solid #c9bd9f;color:var(--ink);
+  padding:10px 12px;border-radius:2px;cursor:pointer;font-family:Georgia,serif;font-size:.96rem;
+}
+.opt:hover{border-color:var(--rust);}
+.opt.correct{background:#dfe9d6;border-color:#3b5c2c;}
+.opt.wrong{background:#f0d3ce;border-color:#7e2c21;}
+.opt[disabled]{cursor:default;}
+.solution{
+  margin-top:14px;padding:12px 14px;border-radius:2px;font-size:.94rem;
+  background:#20303a;color:#dfe6ec;display:none;
+}
+.solution.show{display:block;}
+.solution b{color:var(--gold);}
+
+/* READING */
+.passage{font-size:1rem;white-space:pre-line;margin-bottom:14px;}
+.qblock{margin-bottom:18px;}
+.qblock p.q{font-weight:bold;margin-bottom:8px;}
+
+/* CIPHER */
+.cipher-msg{
+  font-family:'Courier New',monospace;letter-spacing:.12em;font-size:1.15rem;
+  background:var(--paper2);padding:14px;border-radius:2px;text-align:center;margin-bottom:14px;word-break:break-all;
+}
+.cipher-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;}
+.cipher-controls button{
+  background:var(--teal);color:#fff;border:none;width:34px;height:34px;border-radius:50%;
+  font-size:1.1rem;cursor:pointer;
+}
+.cipher-controls span{font-family:'Courier New',monospace;min-width:70px;text-align:center;}
+.cipher-out{
+  font-family:'Courier New',monospace;font-size:1rem;text-align:center;min-height:24px;
+  color:var(--ink);background:#fff;padding:10px;border-radius:2px;margin-bottom:10px;
+}
+
+/* SUDOKU */
+.sudoku-grid{
+  display:grid;grid-template-columns:repeat(9,1fr);
+  max-width:400px;margin:0 auto 16px;background:var(--ink);
+  border:2px solid var(--ink);gap:1px;
+}
+.sudoku-grid input{
+  width:100%;aspect-ratio:1/1;text-align:center;border:1px solid #cbbd9a;
+  background:#fff;color:var(--ink);font-family:Georgia,serif;font-size:clamp(.8rem,3.6vw,1.1rem);
+  padding:0;
+}
+.sudoku-grid input.given{background:var(--paper2);font-weight:bold;color:var(--ink-soft);}
+.sudoku-grid input.given[readonly]{}
+.sudoku-grid input.wrong{background:#f0d3ce;}
+.sudoku-grid input.right{background:#dfe9d6;}
+.sudoku-grid .cell{border-right:1px solid #cbbd9a;border-bottom:1px solid #cbbd9a;}
+.sudoku-grid .thick-r{border-right:2px solid var(--ink);}
+.sudoku-grid .thick-b{border-bottom:2px solid var(--ink);}
+.sud-actions{display:flex;gap:10px;justify-content:center;margin-bottom:10px;flex-wrap:wrap;}
+.sud-actions button{
+  background:none;border:1px solid #56606f;color:#c7cfda;font-family:'Courier New',monospace;
+  font-size:.76rem;padding:7px 12px;border-radius:2px;cursor:pointer;
+}
+.sud-actions button.primary{background:var(--rust);color:#fff;border:none;}
+
+/* CROSSWORD */
+.crossword-grid{
+  display:grid;margin:0 auto 16px;background:var(--ink);border:2px solid var(--ink);gap:1px;
+  max-width:420px;
+}
+.cw-cell{position:relative;aspect-ratio:1/1;background:var(--bg2);}
+.cw-cell.blocked{background:var(--bg2);}
+.cw-cell.filled{background:#fff;}
+.cw-cell input{
+  width:100%;height:100%;border:none;text-align:center;text-transform:uppercase;
+  background:transparent;color:var(--ink);font-family:Georgia,serif;font-size:clamp(.7rem,3.4vw,1rem);
+  padding:0;
+}
+.cw-cell input.wrong{background:#f0d3ce;}
+.cw-cell input.right{background:#dfe9d6;}
+.cw-num{position:absolute;top:1px;left:2px;font-size:.55rem;color:var(--rust);font-family:'Courier New',monospace;pointer-events:none;}
+.cw-clues{background:var(--paper2);border-left:4px solid var(--gold);padding:10px 14px;margin:14px 0;font-size:.88rem;color:var(--ink);}
+.cw-clues h4{margin:6px 0 4px;font-family:'Courier New',monospace;font-size:.75rem;letter-spacing:.05em;color:var(--ink-soft);}
+.cw-clues p{margin:3px 0;}
+
+.footer-note{margin-top:30px;font-size:.78rem;color:#6f7887;text-align:center;font-family:'Courier New',monospace;}
+button.primary{
+  background:var(--rust);color:#fff;border:none;padding:9px 16px;border-radius:2px;
+  font-family:'Courier New',monospace;font-size:.82rem;cursor:pointer;letter-spacing:.03em;
+}
+button.primary:disabled{background:#9a9a9a;cursor:default;}
+.intro-text{font-size:.92rem;color:#aab2bf;margin-bottom:16px;}
+@media (min-width:600px){ .wrap{padding:28px 16px 60px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>Il Fascicolo</h1>
+  <span class="stamp" id="progressStamp">0/24 RISOLTI</span>
+</header>
+
+<nav class="tabs">
+  <button data-view="casi" class="active">CASI<span class="n" id="casiCount">0/12</span></button>
+  <button data-view="english">READING<span class="n" id="engCount">0/8</span></button>
+  <button data-view="cifrario">CIFRARIO<span class="n" id="cifCount">0/4</span></button>
+  <button data-view="sudoku">SUDOKU<span class="n" id="sudCount">0/3</span></button>
+  <button data-view="cruciverba">PAROLE<span class="n" id="cruCount">0/1</span></button>
+</nav>
+
+<section id="view-casi" class="view active">
+  <p class="intro-text">Dodici casi, dalla scomparsa di un gatto a un omicidio in villa. Leggi gli indizi con calma: ogni caso si risolve solo con la logica, non con i tuoi giudizi generali.</p>
+  <div id="casiList"></div>
+</section>
+
+<section id="view-english" class="view">
+  <p class="intro-text">Otto brevi testi in inglese, livello facile (A1&ndash;A2). Leggi con calma e rispondi alle domande.</p>
+  <div id="engList"></div>
+</section>
+
+<section id="view-cifrario" class="view">
+  <p class="intro-text">Un investigatore deve saper leggere anche i messaggi in codice. Quattro cifrari di Cesare da decifrare, ruotando la rotella.</p>
+  <div id="cifList"></div>
+</section>
+
+<section id="view-sudoku" class="view">
+  <p class="intro-text">Tre sudoku, dal facile al difficile: giusto il tempo che manca prima dell'atterraggio.</p>
+  <div id="sudList"></div>
+</section>
+
+<section id="view-cruciverba" class="view">
+  <p class="intro-text">Un cruciverba a tema investigativo. Le caselle numerate segnano l'inizio di ogni parola, orizzontale o verticale.</p>
+  <div id="cruList"></div>
+</section>
+
+<div class="footer-note">Funziona interamente offline — nessuna connessione richiesta. I progressi restano salvati su questo dispositivo.</div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Il Fascicolo — Enigmi & English",
+  "short_name": "Il Fascicolo",
+  "description": "Enigmi investigativi e letture in inglese da giocare offline, in aereo o ovunque.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#161d27",
+  "theme_color": "#161d27",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
